@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PasswordInput } from '@/components/password-input';
 import { PrimaryButton } from '@/components/primary-button';
 import { RegisterScreen } from '@/components/register-screen';
 import { fontSize, radius, spacing, type Palette } from '@/constants/theme';
@@ -93,15 +94,12 @@ export function LoginScreen() {
             {errorIdentifier && <Text style={styles.error}>{errorIdentifier}</Text>}
 
             <Text style={styles.label}>{texts.login.password}</Text>
-            <TextInput
+            <PasswordInput
               ref={passwordRef}
-              style={[styles.input, errorPassword && styles.inputError]}
+              hasError={!!errorPassword}
               value={password}
               onChangeText={setPassword}
               placeholder={texts.login.passwordPlaceholder}
-              placeholderTextColor={colors.muted}
-              secureTextEntry
-              autoCapitalize="none"
               autoComplete="password"
               textContentType="password"
               returnKeyType="go"

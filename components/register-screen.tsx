@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PasswordInput } from '@/components/password-input';
 import { PrimaryButton } from '@/components/primary-button';
 import { fontSize, radius, spacing, type Palette } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
@@ -111,22 +112,19 @@ export function RegisterScreen({ onBack }: { onBack: () => void }) {
               styles={styles}
               mutedColor={colors.muted}
             />
-            <Campo
-              label={texts.register.password}
-              error={mostrar('password')}
+            <Text style={styles.label}>{texts.register.password}</Text>
+            <PasswordInput
               ref={passwordRef}
+              hasError={!!mostrar('password')}
               value={password}
               onChangeText={setPassword}
               placeholder={texts.register.passwordPlaceholder}
-              secureTextEntry
-              autoCapitalize="none"
               autoComplete="new-password"
               textContentType="newPassword"
               returnKeyType="go"
               onSubmitEditing={crear}
-              styles={styles}
-              mutedColor={colors.muted}
             />
+            {mostrar('password') && <Text style={styles.error}>{mostrar('password')}</Text>}
 
             <PrimaryButton
               label={enviando ? texts.register.submitting : texts.register.submit}

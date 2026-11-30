@@ -126,6 +126,11 @@ const ES = {
     noAccount: '¿No tenés cuenta? Creá una',
   },
 
+  passwordInput: {
+    show: 'Mostrar contraseña',
+    hide: 'Ocultar contraseña',
+  },
+
   register: {
     title: 'Creá tu cuenta',
     name: 'Nombre',
@@ -298,6 +303,11 @@ const EN: Texts = {
     failedText: 'The username or password is incorrect.',
     demo: 'Test account: lucaf · vinilo123',
     noAccount: "Don't have an account? Create one",
+  },
+
+  passwordInput: {
+    show: 'Show password',
+    hide: 'Hide password',
   },
 
   register: {
