@@ -30,6 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# Configuración local del editor
+.vscode/
+
 # local env files
 .env*.local
 
