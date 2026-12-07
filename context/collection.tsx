@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/context/auth';
 import { useReleases } from '@/context/releases';
@@ -73,7 +73,8 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
         // Lectura best-effort.
       }
       try {
-        const nuevo = desdeBackend(id, await apiGet<BackendItem[]>(ruta(id)));
+        // La propia va por /api/yo/coleccion (con token): la pública trae las coordenadas redondeadas.
+        const nuevo = desdeBackend(id, await apiGet<BackendItem[]>('/api/yo/coleccion'));
         if (cancelado) return;
         setStored(nuevo);
         ensureReleases(nuevo.ids);
@@ -117,6 +118,14 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       // Guardado best-effort.
     });
   }, [stored, userId]);
+
+  // Al cerrar sesión (logout o 401) se borra la copia de la colección: tiene las coordenadas exactas de tus hallazgos.
+  const ultimoUsuario = useRef<string | null>(null);
+  useEffect(() => {
+    const anterior = ultimoUsuario.current;
+    ultimoUsuario.current = userId;
+    if (anterior && !userId) AsyncStorage.removeItem(collectionKey(anterior)).catch(() => {});
+  }, [userId]);
 
   // Solo mostramos la colección si corresponde al usuario actual (evita ver la del anterior).
   const isHydrated = userId !== null && stored?.userId === userId;
