@@ -73,7 +73,8 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
         // Lectura best-effort.
       }
       try {
-        const nuevo = desdeBackend(id, await apiGet<BackendItem[]>(ruta(id)));
+        // La propia va por /api/yo/coleccion (con token): la pública trae las coordenadas redondeadas.
+        const nuevo = desdeBackend(id, await apiGet<BackendItem[]>('/api/yo/coleccion'));
         if (cancelado) return;
         setStored(nuevo);
         ensureReleases(nuevo.ids);
