@@ -46,7 +46,9 @@ App (Expo Go)  ──HTTP──>  Backend (Express)  ──HTTPS──>  API de 
 
 - La app nunca le habla a Discogs: el token de Discogs vive solo en el `.env` del backend, que no está en ningún repo.
 - El backend guarda una réplica de lo que ya le pidió a Discogs (ediciones con su tracklist y búsquedas por código) durante 6 horas, el máximo que permiten los términos de uso de Discogs. Así no pide dos veces lo mismo ni gasta el límite de 60 pedidos por minuto. La app pide el catálogo y cada escaneo en un solo pedido.
+- El backend no le hace más de 55 pedidos por minuto a Discogs (el límite es 60): si se llega, el pedido espera hasta 10 segundos y si no, responde 503. Además limita lo que recibe por IP: 10 intentos de login fallidos cada 15 minutos, 10 registros por hora y 60 pedidos de discos por minuto (429).
 - Las rutas que escriben (reseñas y colección) están en `/api/yo/...` y toman el usuario del token de sesión, nunca de la URL.
+- Dónde encontraste cada disco se ve en tu perfil público con las coordenadas redondeadas (unos 1 km): se ve el barrio, no la dirección. Las exactas solo las recibís vos, con tu token. Al cerrar sesión, la app borra del teléfono la copia de tu colección.
 - La app encuentra sola al backend: usa la IP de la PC donde corre Expo y el puerto 3000. Por eso el backend corre en la misma PC que la app.
 
 ### Endpoints
@@ -123,6 +125,7 @@ utils/          Conexión con el backend, ubicación (GPS), validaciones y forma
 - **Token sin cifrar en el teléfono.** La app guarda el token en AsyncStorage. En producción iría en el almacenamiento seguro del sistema (Keychain en iOS, Keystore en Android).
 - **Backend local.** La app solo funciona con el backend corriendo en una computadora de la misma red Wi-Fi.
 - **Sin conexión, solo lectura.** Sin backend se ven la colección, las reseñas y el ranking guardados en el teléfono, pero no se pueden agregar discos ni escribir reseñas.
+- **Reseñas y ranking sin paginar.** La app pide todas las reseñas y todo el ranking de una vez. Con pocas cuentas no se nota; con muchos usuarios habría que paginar.
 - **Búsqueda por texto solo en el teléfono.** Por artista, álbum o sello se busca entre los discos ya cargados, no en Discogs. Para identificar un disco se usa el código de barras, que da la edición exacta.
 
 ## Discogs
