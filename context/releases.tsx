@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { DEMO_RELEASE_IDS } from '@/data/mock';
 import type { Release } from '@/types';
-import { apiGet } from '@/utils/api';
+import { ApiError, apiGet } from '@/utils/api';
 import { normalizeBarcode } from '@/utils/validation';
 import { vigente } from '@/utils/vigencia';
 
@@ -12,8 +12,8 @@ import { vigente } from '@/utils/vigencia';
 export type CatalogStatus = 'cargando' | 'listo' | 'sin-conexion';
 
 // Resultado de buscar un código en Discogs. sinConexion: el backend no respondió y las ediciones
-// salen de las que ya están guardadas en el teléfono.
-export type BarcodeSearch = { releases: Release[]; sinConexion: boolean };
+// salen de las que ya están guardadas en el teléfono. porLimite: además, el motivo fue un límite de pedidos (429 o 503).
+export type BarcodeSearch = { releases: Release[]; sinConexion: boolean; porLimite: boolean };
 
 type ReleasesContextValue = {
   releases: Release[];
@@ -149,12 +149,14 @@ export function ReleasesProvider({ children }: { children: ReactNode }) {
       // Un solo pedido: el backend busca el código (o usa la búsqueda guardada) y devuelve las ediciones
       // completas, con tapa, país y sello. Antes eran dos: la búsqueda y después el detalle de cada edición nueva.
       encontradas = await apiGet<Release[]>(`/api/ediciones?codigo=${codigo}`);
-    } catch {
+    } catch (e) {
       // Sin backend o sin Discogs: se busca entre los discos guardados en el teléfono.
-      return { releases: conCodigo(conocidos.current.filter((r) => vigente(r)), codigo), sinConexion: true };
+      // 429 es el límite por IP del backend y 503 el de pedidos a Discogs: hay conexión, pero hay que esperar.
+      const porLimite = e instanceof ApiError && (e.status === 429 || e.status === 503);
+      return { releases: conCodigo(conocidos.current.filter((r) => vigente(r)), codigo), sinConexion: true, porLimite };
     }
     if (encontradas.length > 0) setReleases((actuales) => unir(actuales, encontradas));
-    return { releases: encontradas, sinConexion: false };
+    return { releases: encontradas, sinConexion: false, porLimite: false };
   }, []);
 
   const ensureReleases = useCallback(async (ids: string[]) => {

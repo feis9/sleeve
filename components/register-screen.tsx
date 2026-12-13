@@ -55,6 +55,7 @@ export function RegisterScreen({ onBack }: { onBack: () => void }) {
     setEnviando(false);
     if (resultado === 'taken') Alert.alert(texts.register.failedTitle, texts.register.takenText);
     if (resultado === 'invalid') Alert.alert(texts.register.failedTitle, texts.register.invalidText);
+    if (resultado === 'limit') Alert.alert(texts.register.failedTitle, texts.catalog.tooMany);
     if (resultado === 'offline') Alert.alert(texts.register.failedTitle, texts.catalog.offline);
   }
 

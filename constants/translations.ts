@@ -20,6 +20,8 @@ const ES = {
     offline: 'No se pudo conectar con el servidor. Revisá que el backend esté corriendo y que el teléfono esté en la misma Wi-Fi.',
     searching: 'Buscando en Discogs…',
     discogsOffline: 'No se pudo consultar Discogs: solo se buscó entre los discos guardados en el teléfono.',
+    discogsLimit: 'Se alcanzó el límite de pedidos a Discogs: solo se buscó entre los discos guardados. Probá de nuevo en unos segundos.',
+    tooMany: 'Hubo demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.',
   },
 
   search: {
@@ -199,6 +201,8 @@ const EN: Texts = {
     offline: "Couldn't reach the server. Check that the backend is running and that your phone is on the same Wi-Fi.",
     searching: 'Searching Discogs…',
     discogsOffline: "Couldn't reach Discogs: only the records saved on this phone were searched.",
+    discogsLimit: 'The Discogs request limit was reached: only the records saved on this phone were searched. Try again in a few seconds.',
+    tooMany: 'Too many attempts in a row. Wait a few minutes and try again.',
   },
 
   search: {

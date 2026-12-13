@@ -4,8 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { User } from '@/types';
 import { ApiError, apiDelete, apiGet, apiPost, onSesionPerdida, setToken } from '@/utils/api';
 
-// 'ok': entró. 'invalid': el backend rechazó los datos. 'offline': no se pudo hablar con el backend.
-export type LoginResult = 'ok' | 'invalid' | 'offline';
+// 'ok': entró. 'invalid': el backend rechazó los datos. 'limit': demasiados intentos (429).
+// 'offline': no se pudo hablar con el backend.
+export type LoginResult = 'ok' | 'invalid' | 'limit' | 'offline';
 // Además, 'taken': el usuario o el email ya están registrados (409).
 export type RegisterResult = LoginResult | 'taken';
 
@@ -105,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // 400 o 401: el backend respondió y los datos no sirven. Cualquier otra cosa: no hubo conexión
         // (backend apagado, otra Wi-Fi, timeout) o falló el servidor.
         if (e instanceof ApiError && (e.status === 400 || e.status === 401)) return 'invalid';
+        if (e instanceof ApiError && e.status === 429) return 'limit';
         return 'offline';
       }
     }
@@ -116,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (e) {
         if (e instanceof ApiError && e.status === 409) return 'taken';
         if (e instanceof ApiError && e.status === 400) return 'invalid';
+        if (e instanceof ApiError && e.status === 429) return 'limit';
         return 'offline';
       }
     }

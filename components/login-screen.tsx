@@ -59,6 +59,7 @@ export function LoginScreen() {
     const resultado = await login(identifier, password);
     setEnviando(false);
     if (resultado === 'invalid') Alert.alert(texts.login.failedTitle, texts.login.failedText);
+    if (resultado === 'limit') Alert.alert(texts.login.failedTitle, texts.catalog.tooMany);
     if (resultado === 'offline') Alert.alert(texts.login.failedTitle, texts.catalog.offline);
   }
 
