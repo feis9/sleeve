@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { DEMO_RELEASE_IDS } from '@/data/mock';
 import type { Release } from '@/types';
 import { ApiError, apiGet } from '@/utils/api';
-import { normalizeBarcode } from '@/utils/validation';
+import { isReleaseId, normalizeBarcode } from '@/utils/validation';
 import { vigente } from '@/utils/vigencia';
 
 // 'cargando': todavía no respondió el backend. 'listo': hay datos de Discogs de esta sesión.
@@ -161,7 +161,8 @@ export function ReleasesProvider({ children }: { children: ReactNode }) {
 
   const ensureReleases = useCallback(async (ids: string[]) => {
     const conocidosIds = new Set(conocidos.current.map((r) => r.id));
-    const faltan = [...new Set(ids)].filter((id) => !conocidosIds.has(id) && !pedidos.current.has(id));
+    // Un id inválido no se pide: el backend lo rechazaría y, sin codificar, podría cambiar el pedido.
+    const faltan = [...new Set(ids)].filter((id) => isReleaseId(id) && !conocidosIds.has(id) && !pedidos.current.has(id));
     if (faltan.length === 0) return;
     faltan.forEach((id) => pedidos.current.add(id));
     const { traidas, fallidas } = await pedirEdiciones(faltan);

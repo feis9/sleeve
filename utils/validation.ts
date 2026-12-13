@@ -82,6 +82,12 @@ export function validateBarcode(value: string, m: Messages): string | null {
   return null;
 }
 
+// Número de release de Discogs: mismo criterio que releaseIdValido del backend (dígitos, sin 0 adelante, hasta 10 cifras).
+// Un id que llega de afuera (un link sleeve://release/…) puede traer cualquier texto.
+export function isReleaseId(value: string) {
+  return /^[1-9]\d{0,9}$/.test(value);
+}
+
 export function validateRating(rating: number, m: Messages): string | null {
   return rating >= 1 && rating <= 5 ? null : m.ratingRequired;
 }
