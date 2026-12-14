@@ -115,7 +115,9 @@ export default function BuscarScreen() {
         </View>
 
         {mostrarErrorCodigo && <Text style={styles.error}>{errorCodigo}</Text>}
-        {respuesta?.sinConexion && <Text style={styles.notice}>{texts.catalog.discogsOffline}</Text>}
+        {respuesta?.sinConexion && (
+          <Text style={styles.notice}>{respuesta.porLimite ? texts.catalog.discogsLimit : texts.catalog.discogsOffline}</Text>
+        )}
       </View>
 
       <FlatList

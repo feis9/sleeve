@@ -8,6 +8,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_RE = /^[a-z0-9._]{3,30}$/i;
 
 export const PASSWORD_MIN = 6;
+// Mismo tope que el backend: una más larga la rechaza con 400.
+export const PASSWORD_MAX = 128;
 export const NAME_MAX = 50;
 export const REVIEW_MIN = 10;
 export const REVIEW_MAX = 500;
@@ -78,6 +80,12 @@ export function validateBarcode(value: string, m: Messages): string | null {
   if (digits.length > 13) return m.barcodeTooLong(digits.length);
   if (!hasValidCheckDigit(digits)) return m.barcodeCheckDigit;
   return null;
+}
+
+// Número de release de Discogs: mismo criterio que releaseIdValido del backend (dígitos, sin 0 adelante, hasta 10 cifras).
+// Un id que llega de afuera (un link sleeve://release/…) puede traer cualquier texto.
+export function isReleaseId(value: string) {
+  return /^[1-9]\d{0,9}$/.test(value);
 }
 
 export function validateRating(rating: number, m: Messages): string | null {

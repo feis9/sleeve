@@ -19,7 +19,7 @@ const BARCODE_TYPES = ['ean13', 'upc_a', 'ean8', 'upc_e'] as const;
 
 // candidatos: null mientras se consulta a Discogs. sinConexion: no se pudo consultar y los candidatos
 // salen de los discos guardados en el teléfono.
-type Lectura = { codigo: string; candidatos: Release[] | null; sinConexion: boolean };
+type Lectura = { codigo: string; candidatos: Release[] | null; sinConexion: boolean; porLimite: boolean };
 
 export default function EscanearScreen() {
   const { colors } = useTheme();
@@ -41,9 +41,9 @@ export default function EscanearScreen() {
     if (yaLeyo.current) return;
     yaLeyo.current = true;
     const numero = ++lecturaActual.current;
-    setLectura({ codigo: data, candidatos: null, sinConexion: false });
-    const { releases, sinConexion } = await searchBarcode(data);
-    if (numero === lecturaActual.current) setLectura({ codigo: data, candidatos: releases, sinConexion });
+    setLectura({ codigo: data, candidatos: null, sinConexion: false, porLimite: false });
+    const { releases, sinConexion, porLimite } = await searchBarcode(data);
+    if (numero === lecturaActual.current) setLectura({ codigo: data, candidatos: releases, sinConexion, porLimite });
   }
 
   function escanearOtro() {
@@ -130,7 +130,9 @@ export default function EscanearScreen() {
                   {texts.scanner.found(lectura.candidatos.length)}
                 </Text>
                 <Text style={styles.sheetSubtitle}>{texts.scanner.pickYours}</Text>
-                {lectura.sinConexion && <Text style={styles.sheetSubtitle}>{texts.catalog.discogsOffline}</Text>}
+                {lectura.sinConexion && (
+                  <Text style={styles.sheetSubtitle}>{lectura.porLimite ? texts.catalog.discogsLimit : texts.catalog.discogsOffline}</Text>
+                )}
                 {lectura.candidatos.map((r) => (
                   <Pressable key={r.id} style={styles.candidate} onPress={() => elegir(r.id)}>
                     <Cover release={r} size={48} />
@@ -150,7 +152,9 @@ export default function EscanearScreen() {
               <>
                 <Text style={styles.sheetTitle}>{texts.scanner.notFound}</Text>
                 <Text style={styles.sheetSubtitle}>{texts.scanner.codeRead(lectura.codigo)}</Text>
-                {lectura.sinConexion && <Text style={styles.sheetSubtitle}>{texts.catalog.discogsOffline}</Text>}
+                {lectura.sinConexion && (
+                  <Text style={styles.sheetSubtitle}>{lectura.porLimite ? texts.catalog.discogsLimit : texts.catalog.discogsOffline}</Text>
+                )}
                 <PrimaryButton label={texts.scanner.searchManually} icon="search" onPress={buscarManualmente} />
               </>
             )}

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { fontSize, radius, spacing, type Palette } from '@/constants/theme';
 import { useTexts, useTheme } from '@/context/settings';
+import { PASSWORD_MAX } from '@/utils/validation';
 
 type Props = Omit<ComponentProps<typeof TextInput>, 'secureTextEntry' | 'style'> & {
   hasError?: boolean;
@@ -22,6 +23,7 @@ export function PasswordInput({ hasError = false, ...input }: Props) {
         placeholderTextColor={colors.muted}
         autoCapitalize="none"
         autoCorrect={false}
+        maxLength={PASSWORD_MAX}
         {...input}
         style={styles.input}
         secureTextEntry={!visible}
