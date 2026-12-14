@@ -34,6 +34,13 @@ const STORAGE_KEY = 'sleeve-reviews-v3';
 
 const ReviewsContext = createContext<ReviewsContextValue | undefined>(undefined);
 
+// AAAA-MM-DD en la hora del teléfono. updatedAt viene en UTC: cortarlo daba el día siguiente después de las 21 en Argentina.
+function fechaLocal(iso: string) {
+  const d = new Date(iso);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+}
+
 function toReview(r: BackendReview): Review {
   return {
     id: r.id,
@@ -42,7 +49,7 @@ function toReview(r: BackendReview): Review {
     rating: r.rating,
     body: r.body,
     // Como antes en la app: la fecha que se muestra es la de la última vez que se escribió.
-    createdAt: r.updatedAt.slice(0, 10),
+    createdAt: fechaLocal(r.updatedAt),
     author: r.usuario,
   };
 }

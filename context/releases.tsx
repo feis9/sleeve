@@ -3,8 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { DEMO_RELEASE_IDS } from '@/data/mock';
 import type { Release } from '@/types';
-import { apiGet } from '@/utils/api';
-import { normalizeBarcode } from '@/utils/validation';
+import { ApiError, apiGet } from '@/utils/api';
+import { isReleaseId, normalizeBarcode } from '@/utils/validation';
 import { vigente } from '@/utils/vigencia';
 
 // 'cargando': todavía no respondió el backend. 'listo': hay datos de Discogs de esta sesión.
@@ -12,8 +12,8 @@ import { vigente } from '@/utils/vigencia';
 export type CatalogStatus = 'cargando' | 'listo' | 'sin-conexion';
 
 // Resultado de buscar un código en Discogs. sinConexion: el backend no respondió y las ediciones
-// salen de las que ya están guardadas en el teléfono.
-export type BarcodeSearch = { releases: Release[]; sinConexion: boolean };
+// salen de las que ya están guardadas en el teléfono. porLimite: además, el motivo fue un límite de pedidos (429 o 503).
+export type BarcodeSearch = { releases: Release[]; sinConexion: boolean; porLimite: boolean };
 
 type ReleasesContextValue = {
   releases: Release[];
@@ -149,17 +149,20 @@ export function ReleasesProvider({ children }: { children: ReactNode }) {
       // Un solo pedido: el backend busca el código (o usa la búsqueda guardada) y devuelve las ediciones
       // completas, con tapa, país y sello. Antes eran dos: la búsqueda y después el detalle de cada edición nueva.
       encontradas = await apiGet<Release[]>(`/api/ediciones?codigo=${codigo}`);
-    } catch {
+    } catch (e) {
       // Sin backend o sin Discogs: se busca entre los discos guardados en el teléfono.
-      return { releases: conCodigo(conocidos.current.filter((r) => vigente(r)), codigo), sinConexion: true };
+      // 429 es el límite por IP del backend y 503 el de pedidos a Discogs: hay conexión, pero hay que esperar.
+      const porLimite = e instanceof ApiError && (e.status === 429 || e.status === 503);
+      return { releases: conCodigo(conocidos.current.filter((r) => vigente(r)), codigo), sinConexion: true, porLimite };
     }
     if (encontradas.length > 0) setReleases((actuales) => unir(actuales, encontradas));
-    return { releases: encontradas, sinConexion: false };
+    return { releases: encontradas, sinConexion: false, porLimite: false };
   }, []);
 
   const ensureReleases = useCallback(async (ids: string[]) => {
     const conocidosIds = new Set(conocidos.current.map((r) => r.id));
-    const faltan = [...new Set(ids)].filter((id) => !conocidosIds.has(id) && !pedidos.current.has(id));
+    // Un id inválido no se pide: el backend lo rechazaría y, sin codificar, podría cambiar el pedido.
+    const faltan = [...new Set(ids)].filter((id) => isReleaseId(id) && !conocidosIds.has(id) && !pedidos.current.has(id));
     if (faltan.length === 0) return;
     faltan.forEach((id) => pedidos.current.add(id));
     const { traidas, fallidas } = await pedirEdiciones(faltan);
